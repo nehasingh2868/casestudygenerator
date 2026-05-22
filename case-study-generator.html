@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study Generator · Ecommerce</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --white:#FFFFFF; --bg:#F8F6F2; --beige:#EFE7DA;
+  --text:#111111; --soft:#5F5F5F;
+  --gold:#C8A96B; --gold-b:#E8D9B5;
+  --green:#2E7D5A; --green-bg:#EAF6EF;
+  --red-bg:#FCEDED; --border:#EAEAEA;
+  --ink:#111111;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* TOPBAR */
+.topbar{background:var(--ink);padding:0 48px;height:64px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-brand{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:10px;}
+.topbar-brand span{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.3);font-weight:400;}
+.topbar-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(200,169,107,0.6);border:1px solid rgba(200,169,107,0.25);padding:4px 10px;}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:380px 1fr;height:calc(100vh - 64px);}
+.sidebar{background:var(--white);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;}
+.main{overflow-y:auto;background:var(--bg);}
+
+/* SIDEBAR */
+.sidebar-header{padding:28px 28px 20px;border-bottom:1px solid var(--border);}
+.sidebar-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:4px;}
+.sidebar-sub{font-size:13px;color:var(--soft);}
+
+.steps{display:flex;flex-direction:column;gap:0;flex:1;}
+.step{border-bottom:1px solid var(--border);}
+.step-header{padding:16px 28px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;}
+.step-header:hover{background:var(--bg);}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--beige);border:1px solid var(--gold-b);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);flex-shrink:0;font-weight:500;}
+.step-num.done{background:var(--green);border-color:var(--green);color:white;}
+.step-num.active{background:var(--gold);border-color:var(--gold);color:white;}
+.step-title{font-size:14px;font-weight:500;color:var(--text);}
+.step-title.active{color:var(--gold);}
+.step-body{padding:0 28px 20px;}
+
+/* FORM ELEMENTS */
+label{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin-bottom:6px;margin-top:14px;}
+input[type=text], input[type=url], textarea, select{
+  width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--bg);
+  font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;
+  border-radius:2px;transition:border-color 0.2s;
+}
+input[type=text]:focus, input[type=url]:focus, textarea:focus, select:focus{border-color:var(--gold);}
+textarea{resize:vertical;min-height:90px;line-height:1.6;}
+select{cursor:pointer;}
+
+/* UPLOAD AREA */
+.upload-zone{border:1.5px dashed var(--gold-b);padding:20px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--bg);margin-top:8px;position:relative;}
+.upload-zone:hover{border-color:var(--gold);background:rgba(200,169,107,0.04);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon{font-size:22px;margin-bottom:6px;opacity:0.5;}
+.upload-text{font-size:12.5px;color:var(--soft);}
+.upload-text strong{color:var(--gold);font-weight:500;}
+.upload-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.preview-thumb{position:relative;width:72px;height:54px;border:1px solid var(--border);overflow:hidden;border-radius:2px;}
+.preview-thumb img{width:100%;height:100%;object-fit:cover;}
+.preview-remove{position:absolute;top:2px;right:2px;width:16px;height:16px;background:rgba(0,0,0,0.6);color:white;border:none;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;border-radius:2px;}
+
+/* BUTTONS */
+.btn{padding:11px 20px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;border:none;}
+.btn-primary{background:var(--gold);color:var(--ink);font-weight:500;}
+.btn-primary:hover{background:#B8944E;}
+.btn-primary:disabled{background:var(--beige);color:rgba(17,17,17,0.35);cursor:not-allowed;}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.btn-full{width:100%;}
+.btn-dark{background:var(--ink);color:var(--gold);}
+.btn-dark:hover{background:#2a2420;}
+
+.action-row{padding:20px 28px;border-top:1px solid var(--border);background:var(--white);}
+
+/* MAIN PANEL */
+.main-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px;padding:48px;}
+.empty-icon{font-size:48px;opacity:0.2;}
+.empty-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--text);text-align:center;}
+.empty-sub{font-size:14px;color:var(--soft);text-align:center;max-width:380px;line-height:1.7;}
+
+/* GENERATING STATE */
+.generating{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:24px;padding:48px;}
+.gen-spinner{width:48px;height:48px;border:3px solid var(--beige);border-top-color:var(--gold);border-radius:50%;animation:spin 0.9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.gen-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;}
+.gen-steps{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px;}
+.gen-step{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--soft);}
+.gen-step.done{color:var(--green);}
+.gen-step.active{color:var(--text);font-weight:500;}
+.gen-step-icon{font-size:16px;width:22px;text-align:center;}
+
+/* RESULT PANEL */
+.result-panel{padding:32px 40px;}
+.result-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.result-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;}
+.result-actions{display:flex;gap:10px;}
+.result-preview{border:1px solid var(--border);background:white;overflow:hidden;}
+.result-preview iframe{width:100%;height:680px;border:none;display:block;}
+
+/* PROGRESS BAR */
+.progress-bar{height:3px;background:var(--beige);margin-bottom:0;}
+.progress-fill{height:100%;background:var(--gold);transition:width 0.4s ease;}
+
+/* TAG */
+.field-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border:1px solid var(--gold-b);color:var(--gold);margin-bottom:10px;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--beige);border-radius:10px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    Case Study Generator
+    <span>Ecommerce · Performance Marketing</span>
+  </div>
+  <div class="topbar-tag">AI Powered</div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">New Case Study</div>
+      <div class="sidebar-sub">Fill in all steps, then generate.</div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+    <div class="steps" id="stepsContainer">
+
+      <!-- STEP 1: Brand -->
+      <div class="step" id="step1">
+        <div class="step-header" onclick="toggleStep(1)">
+          <div class="step-num active" id="num1">1</div>
+          <div class="step-title active" id="title1">Brand Details</div>
+        </div>
+        <div class="step-body" id="body1">
+          <label>Brand Name *</label>
+          <input type="text" id="brandName" placeholder="e.g. Deasha India" oninput="updateProgress()">
+          <label>Website URL</label>
+          <input type="url" id="brandUrl" placeholder="https://deashaindia.com">
+          <label>Industry / Niche *</label>
+          <input type="text" id="industry" placeholder="e.g. Indian ethnic wear, D2C skincare" oninput="updateProgress()">
+          <label>Platform</label>
+          <select id="platform">
+            <option value="Shopify + Meta Ads">Shopify + Meta Ads</option>
+            <option value="Shopify + Google Ads">Shopify + Google Ads</option>
+            <option value="Shopify + Meta + Google">Shopify + Meta + Google</option>
+            <option value="WooCommerce + Meta Ads">WooCommerce + Meta Ads</option>
+            <option value="Custom">Custom</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- STEP 2: Period -->
+      <div class="step" id="step2">
+        <div class="step-header" onclick="toggleStep(2)">
+          <div class="step-num" id="num2">2</div>
+          <div class="step-title" id="title2">Comparison Period</div>
+        </div>
+        <div class="step-body" id="body2" style="display:none">
+          <label>Previous Period *</label>
+          <input type="text" id="prevPeriod" placeholder="e.g. April 1–30, 2026" oninput="updateProgress()">
+          <label>Current Period *</label>
+          <input type="text" id="currPeriod" placeholder="e.g. May 1–21, 2026" oninput="updateProgress()">
+          <label>Industry Benchmark ROAS</label>
+          <input type="text" id="benchmarkRoas" placeholder="e.g. 3.5–4× for Indian fashion D2C">
+          <label>Agency / Freelancer Name (optional)</label>
+          <input type="text" id="agencyName" placeholder="Your name or agency">
+        </div>
+      </div>
+
+      <!-- STEP 3: Shopify Screenshots -->
+      <div class="step" id="step3">
+        <div class="step-header" onclick="toggleStep(3)">
+          <div class="step-num" id="num3">3</div>
+          <div class="step-title" id="title3">Shopify Screenshots</div>
+        </div>
+        <div class="step-body" id="body3" style="display:none">
+          <div class="field-tag">Previous Period</div>
+          <div class="upload-zone" id="zone-prev">
+            <input type="file" accept="image/*" onchange="handleUpload(event,'prev')">
+            <div class="upload-icon">📊</div>
+            <div class="upload-text"><strong>Click to upload</strong> or drag & drop<br>Shopify dashboard screenshot</div>
+          </div>
+          <div class="upload-preview" id="preview-prev"></div>
+
+          <div class="field-tag" style="margin-top:18px">Current Period</div>
+          <div class="upload-zone" id="zone-curr">
+            <input type="file" accept="image/*" onchange="handleUpload(event,'curr')">
+            <div class="upload-icon">📈</div>
+            <div class="upload-text"><strong>Click to upload</strong> or drag & drop<br>Shopify dashboard screenshot</div>
+          </div>
+          <div class="upload-preview" id="preview-curr"></div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Metrics Screenshot -->
+      <div class="step" id="step4">
+        <div class="step-header" onclick="toggleStep(4)">
+          <div class="step-num" id="num4">4</div>
+          <div class="step-title" id="title4">Metrics Data</div>
+        </div>
+        <div class="step-body" id="body4" style="display:none">
+          <div class="field-tag">Ad Metrics Screenshot</div>
+          <div class="upload-zone">
+            <input type="file" accept="image/*" multiple onchange="handleUpload(event,'metrics')">
+            <div class="upload-icon">📋</div>
+            <div class="upload-text"><strong>Click to upload</strong> · Multiple files OK<br>Meta Ads / Google Sheets / Analytics</div>
+          </div>
+          <div class="upload-preview" id="preview-metrics"></div>
+        </div>
+      </div>
+
+      <!-- STEP 5: Changes Made -->
+      <div class="step" id="step5">
+        <div class="step-header" onclick="toggleStep(5)">
+          <div class="step-num" id="num5">5</div>
+          <div class="step-title" id="title5">Changes Implemented</div>
+        </div>
+        <div class="step-body" id="body5" style="display:none">
+          <label>What strategic changes were made? *</label>
+          <textarea id="changes" placeholder="List each change, one per line. Examples:
+• COD disabled for high-return pin codes
+• High-risk geographies excluded from Meta targeting
+• Budget reduced and refocused on high-intent audiences
+• Campaign restructured by funnel goal
+• Landing page updated for mobile" oninput="updateProgress()"></textarea>
+          <label>Anything else to highlight?</label>
+          <textarea id="extras" placeholder="Optional context, key wins, or specific metrics to emphasise..." style="min-height:60px"></textarea>
+        </div>
+      </div>
+
+    </div><!-- /steps -->
+
+    <div class="action-row">
+      <button class="btn btn-primary btn-full" id="generateBtn" onclick="startGeneration()" disabled>
+        Generate Case Study
+      </button>
+      <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--soft)">
+        Powered by Claude · Extracts metrics automatically
+      </div>
+    </div>
+  </div><!-- /sidebar -->
+
+  <!-- MAIN PANEL -->
+  <div class="main" id="mainPanel">
+    <div class="main-empty" id="emptyState">
+      <div class="empty-icon">✦</div>
+      <div class="empty-title">Premium Case Study, Generated</div>
+      <div class="empty-sub">Fill in brand details, upload your Shopify and metrics screenshots, describe what changed — and Claude will extract the data and generate a portfolio-grade case study automatically.</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+        <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:7px 14px;border:1px solid var(--gold-b);color:var(--gold)">Auto metric extraction</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:7px 14px;border:1px solid var(--gold-b);color:var(--gold)">Premium layout</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:7px 14px;border:1px solid var(--gold-b);color:var(--gold)">Reusable for any brand</span>
+      </div>
+    </div>
+
+    <div class="generating" id="generatingState" style="display:none">
+      <div class="gen-spinner"></div>
+      <div class="gen-title">Generating your case study…</div>
+      <div class="gen-steps" id="genStepsList">
+        <div class="gen-step active" id="gs1"><span class="gen-step-icon">🔍</span> Reading screenshots & extracting metrics</div>
+        <div class="gen-step" id="gs2"><span class="gen-step-icon">📊</span> Analysing performance changes</div>
+        <div class="gen-step" id="gs3"><span class="gen-step-icon">✍️</span> Generating strategic insights</div>
+        <div class="gen-step" id="gs4"><span class="gen-step-icon">🎨</span> Building premium layout</div>
+        <div class="gen-step" id="gs5"><span class="gen-step-icon">✅</span> Finalising case study</div>
+      </div>
+    </div>
+
+    <div class="result-panel" id="resultState" style="display:none">
+      <div class="result-header">
+        <div class="result-title">Case Study Generated</div>
+        <div class="result-actions">
+          <button class="btn btn-outline" onclick="resetForm()">New Case Study</button>
+          <button class="btn btn-dark" onclick="downloadHTML()">Download HTML</button>
+        </div>
+      </div>
+      <div class="result-preview">
+        <iframe id="resultFrame"></iframe>
+      </div>
+    </div>
+  </div><!-- /main -->
+
+</div><!-- /layout -->
+
+<script>
+// ── STATE ──
+const uploads = { prev: null, curr: null, metrics: [] };
+let generatedHTML = '';
+
+// ── STEP TOGGLE ──
+function toggleStep(n) {
+  for (let i = 1; i <= 5; i++) {
+    const body = document.getElementById('body' + i);
+    if (i === n) {
+      body.style.display = body.style.display === 'none' ? 'block' : 'none';
+    }
+  }
+  updateStepStyles();
+}
+
+function updateStepStyles() {
+  for (let i = 1; i <= 5; i++) {
+    const num = document.getElementById('num' + i);
+    const title = document.getElementById('title' + i);
+    const body = document.getElementById('body' + i);
+    const open = body && body.style.display !== 'none';
+    num.className = 'step-num' + (open ? ' active' : '');
+    title.className = 'step-title' + (open ? ' active' : '');
+  }
+}
+
+// ── UPLOADS ──
+function handleUpload(e, type) {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+
+  if (type === 'prev' || type === 'curr') {
+    const file = files[0];
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      uploads[type] = { file, dataUrl: ev.target.result, b64: ev.target.result.split(',')[1] };
+      renderPreview(type, [uploads[type]]);
+      updateProgress();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    // metrics — multiple
+    let pending = files.length;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        uploads.metrics.push({ file, dataUrl: ev.target.result, b64: ev.target.result.split(',')[1] });
+        pending--;
+        if (pending === 0) renderPreview('metrics', uploads.metrics);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+}
+
+function renderPreview(type, items) {
+  const container = document.getElementById('preview-' + type);
+  container.innerHTML = '';
+  items.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'preview-thumb';
+    div.innerHTML = `<img src="${item.dataUrl}"><button class="preview-remove" onclick="removeUpload('${type}',${idx})">✕</button>`;
+    container.appendChild(div);
+  });
+}
+
+function removeUpload(type, idx) {
+  if (type === 'metrics') {
+    uploads.metrics.splice(idx, 1);
+    renderPreview('metrics', uploads.metrics);
+  } else {
+    uploads[type] = null;
+    document.getElementById('preview-' + type).innerHTML = '';
+    updateProgress();
+  }
+}
+
+// ── PROGRESS ──
+function updateProgress() {
+  const checks = [
+    !!document.getElementById('brandName').value.trim(),
+    !!document.getElementById('industry').value.trim(),
+    !!document.getElementById('prevPeriod').value.trim(),
+    !!document.getElementById('currPeriod').value.trim(),
+    !!uploads.prev,
+    !!uploads.curr,
+    !!document.getElementById('changes').value.trim(),
+  ];
+  const done = checks.filter(Boolean).length;
+  const pct = Math.round((done / checks.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  const allRequired = checks[0] && checks[1] && checks[2] && checks[3] && checks[6];
+  document.getElementById('generateBtn').disabled = !allRequired;
+}
+
+// ── GENERATION ──
+async function startGeneration() {
+  const brandName = document.getElementById('brandName').value.trim();
+  const brandUrl = document.getElementById('brandUrl').value.trim();
+  const industry = document.getElementById('industry').value.trim();
+  const platform = document.getElementById('platform').value;
+  const prevPeriod = document.getElementById('prevPeriod').value.trim();
+  const currPeriod = document.getElementById('currPeriod').value.trim();
+  const benchmark = document.getElementById('benchmarkRoas').value.trim();
+  const agency = document.getElementById('agencyName').value.trim();
+  const changes = document.getElementById('changes').value.trim();
+  const extras = document.getElementById('extras').value.trim();
+
+  // show generating state
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('resultState').style.display = 'none';
+  document.getElementById('generatingState').style.display = 'flex';
+
+  // animate gen steps
+  const stepDelay = [0, 3000, 7000, 12000, 18000];
+  stepDelay.forEach((delay, i) => {
+    setTimeout(() => {
+      for (let j = 1; j <= 5; j++) {
+        const el = document.getElementById('gs' + j);
+        el.className = 'gen-step' + (j < i + 1 ? ' done' : j === i + 1 ? ' active' : '');
+      }
+    }, delay);
+  });
+
+  // build messages
+  const userContent = [];
+
+  // add screenshots to message
+  if (uploads.prev) {
+    userContent.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: uploads.prev.b64 } });
+    userContent.push({ type: 'text', text: `[Previous period Shopify screenshot: ${prevPeriod}]` });
+  }
+  if (uploads.curr) {
+    userContent.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: uploads.curr.b64 } });
+    userContent.push({ type: 'text', text: `[Current period Shopify screenshot: ${currPeriod}]` });
+  }
+  uploads.metrics.forEach((m, i) => {
+    userContent.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: m.b64 } });
+    userContent.push({ type: 'text', text: `[Metrics screenshot ${i + 1}]` });
+  });
+
+  // add text prompt
+  userContent.push({
+    type: 'text',
+    text: buildPrompt({ brandName, brandUrl, industry, platform, prevPeriod, currPeriod, benchmark, agency, changes, extras })
+  });
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 8000,
+        messages: [{ role: 'user', content: userContent }]
+      })
+    });
+
+    const data = await response.json();
+    const raw = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+
+    // extract HTML from response
+    let html = raw;
+    const htmlMatch = raw.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
+    if (htmlMatch) html = htmlMatch[0];
+
+    // inject base64 screenshots into the HTML
+    if (uploads.prev) {
+      html = html.replace('PREV_SCREENSHOT_B64', uploads.prev.b64);
+    }
+    if (uploads.curr) {
+      html = html.replace('CURR_SCREENSHOT_B64', uploads.curr.b64);
+    }
+
+    generatedHTML = html;
+    showResult(html);
+  } catch (err) {
+    console.error(err);
+    document.getElementById('generatingState').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'flex';
+    alert('Generation failed. Please check your connection and try again.');
+  }
+}
+
+function buildPrompt({ brandName, brandUrl, industry, platform, prevPeriod, currPeriod, benchmark, agency, changes, extras }) {
+  const prevImg = uploads.prev ? 'I have provided the previous period Shopify screenshot above.' : 'No previous period screenshot provided.';
+  const currImg = uploads.curr ? 'I have provided the current period Shopify screenshot above.' : 'No current period screenshot provided.';
+  const metricsInfo = uploads.metrics.length > 0 ? `I have provided ${uploads.metrics.length} metrics screenshot(s) above (from Meta Ads / Google Sheets / analytics).` : 'No metrics screenshots provided.';
+
+  return `You are an elite ecommerce case study generator. Generate a complete, self-contained premium HTML case study document.
+
+BRAND DETAILS:
+- Brand Name: ${brandName}
+- Website: ${brandUrl || 'Not provided'}
+- Industry: ${industry}
+- Platform: ${platform}
+- Previous Period: ${prevPeriod}
+- Current Period: ${currPeriod}
+${benchmark ? `- Industry Benchmark ROAS: ${benchmark}` : ''}
+${agency ? `- Agency/Freelancer: ${agency}` : ''}
+
+SCREENSHOTS PROVIDED:
+- ${prevImg}
+- ${currImg}
+- ${metricsInfo}
+
+STRATEGIC CHANGES IMPLEMENTED:
+${changes}
+
+${extras ? `ADDITIONAL CONTEXT:\n${extras}` : ''}
+
+CRITICAL INSTRUCTIONS:
+
+1. READ ALL SCREENSHOTS CAREFULLY. Extract every metric visible: revenue, ROAS, spend, orders, AOV, CAC, CVR, CTR, CPC, returns, net sales, returning customer rate, etc. For each metric, note both previous and current period values.
+
+2. GENERATE A COMPLETE SELF-CONTAINED HTML FILE with all CSS inline in a <style> block. No external CSS files. Use Google Fonts via this link tag only: <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+3. DESIGN SYSTEM — use these EXACT colors:
+   --white:#FFFFFF  --bg:#F8F6F2  --beige:#EFE7DA
+   --text:#111111   --soft:#5F5F5F
+   --gold:#C8A96B   --gold-b:#E8D9B5
+   --green:#2E7D5A  --green-bg:#EAF6EF
+   --red-bg:#FCEDED --border:#EAEAEA
+
+4. TYPOGRAPHY: Headlines = Playfair Display. Body = DM Sans. Labels/metrics = DM Mono.
+
+5. STRUCTURE (follow this order exactly):
+   a) Dark hero with large transformation headline (biggest metric improvement)
+   b) Dark KPI bar — 4-5 large metric cards (ROAS lift, revenue change, CAC drop, returns drop, CVR improvement)
+   ${benchmark ? 'c) Dark benchmark band comparing industry ROAS to achieved ROAS' : ''}
+   d) Problem/Solution split cards (red bg = before, green bg = after)
+   e) Intervention cards (3 columns, white cards with gold border)
+   f) Shopify Screenshots section — THIS IS THE HERO VISUAL SECTION:
+      - For EACH period (previous and current):
+        * Month header row with period name and Before/After badge
+        * 4 improvement metric cards below the header
+        * Full-width screenshot image
+      - Previous screenshot: <img src="data:image/png;base64,PREV_SCREENSHOT_B64" style="width:100%;display:block" />
+      - Current screenshot: <img src="data:image/png;base64,CURR_SCREENSHOT_B64" style="width:100%;display:block" />
+   g) Results/Performance Lift — before→after blocks (NO tables)
+   h) Strategic Insights — 4-5 punchy one-liners
+   i) Dark footer
+
+6. NO metric tables anywhere. Use KPI cards, before→after blocks, and the screenshots.
+7. Screenshots must be full-width and visually dominant.
+8. Keep ALL copy concise — no long paragraphs, max 2-3 sentences per section.
+9. Calculate all percentage changes yourself from the extracted metrics.
+10. Connect each strategic change to specific metric improvements in the insights section.
+
+Output ONLY the complete HTML document, nothing else. Start with <!DOCTYPE html> and end with </html>.`;
+}
+
+function showResult(html) {
+  document.getElementById('generatingState').style.display = 'none';
+  document.getElementById('resultState').style.display = 'block';
+  const frame = document.getElementById('resultFrame');
+  frame.srcdoc = html;
+}
+
+function downloadHTML() {
+  if (!generatedHTML) return;
+  const blob = new Blob([generatedHTML], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const brand = document.getElementById('brandName').value.trim().replace(/\s+/g,'-').toLowerCase();
+  a.download = `${brand}-case-study.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetForm() {
+  document.getElementById('resultState').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'flex';
+  uploads.prev = null; uploads.curr = null; uploads.metrics = [];
+  ['brandName','brandUrl','industry','prevPeriod','currPeriod','benchmarkRoas','agencyName','changes','extras'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  ['prev','curr','metrics'].forEach(t => {
+    const el = document.getElementById('preview-' + t);
+    if (el) el.innerHTML = '';
+  });
+  generatedHTML = '';
+  updateProgress();
+}
+
+// open step 1 by default
+updateStepStyles();
+</script>
+</body>
+</html>
